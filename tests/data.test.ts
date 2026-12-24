@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import { forecastUrl, getForecast, searchPlaces } from '../src/api'
 import { currentHourIndex, formatDay, formatDegrees, formatPercent, formatTime } from '../src/format'
+import { SAMPLES } from '../src/sample'
 import { describeCode } from '../src/weatherCodes'
 import { jsonResponse, makeForecast } from './fixture'
 
@@ -70,4 +71,20 @@ test('failed requests give a readable message', async () => {
     throw new TypeError('Failed to fetch')
   })
   await expect(getForecast(PARIS, 'metric')).rejects.toThrow('Check your connection')
+})
+
+test('samples are complete, start today and follow the units', () => {
+  const today = new Date(2026, 11, 28)
+  for (const { forecast } of SAMPLES) {
+    const metric = forecast('metric', today)
+    const imperial = forecast('imperial', today)
+    expect(metric.daily.time).toHaveLength(7)
+    expect(metric.daily.time[0]).toBe('2026-12-28')
+    expect(metric.daily.time[6]).toBe('2027-01-03')
+    expect(metric.hourly.time).toHaveLength(168)
+    for (const code of metric.daily.weather_code) {
+      expect(describeCode(code).label).not.toBe('Conditions unknown')
+    }
+    expect(imperial.current.temperature_2m).toBeCloseTo(metric.current.temperature_2m * 1.8 + 32)
+  }
 })

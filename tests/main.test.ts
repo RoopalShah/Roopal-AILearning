@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import page from '../index.html?raw'
-import { savePlace } from '../src/storage'
+import { loadPlace, savePlace } from '../src/storage'
 import { jsonResponse, makeForecast } from './fixture'
 
 type Answer = (response: Response) => void
@@ -65,4 +65,39 @@ test('an unexpected answer shows a plain message, not the internal error', async
   forecasts[0]!(jsonResponse({}))
   await vi.waitFor(() => expect(text('#status')).toContain('Could not load the weather.'))
   expect(text('#status')).not.toContain('undefined')
+})
+
+const sampleButton = (name: string) =>
+  [...document.querySelectorAll<HTMLButtonElement>('#samples button')].find(
+    (button) => button.textContent === name,
+  )!
+
+test('sample weather works after a failure, is labelled, and not remembered', async () => {
+  forecasts[0]!(jsonResponse({}, 500))
+  await vi.waitFor(() => expect(text('#status')).toContain('not working'))
+
+  sampleButton('London').click()
+  await forecastShown()
+  expect(text('h2')).toBe('London')
+  expect(text('#status')).toContain('sample data, not real weather')
+  expect(forecasts).toHaveLength(1)
+
+  document.querySelector<HTMLInputElement>('input[value=imperial]')!.click()
+  expect(text('#current')).toContain('mph')
+  expect(forecasts).toHaveLength(1)
+  expect(loadPlace()?.name).toBe('Paris')
+})
+
+test('a real place replaces the sample and its label', async () => {
+  sampleButton('Mumbai').click()
+  // The forecast that was loading must not replace the sample.
+  forecasts[0]!(jsonResponse(makeForecast()))
+  await new Promise((resolve) => setTimeout(resolve))
+  expect(text('h2')).toBe('Mumbai')
+
+  locate().click()
+  found({ coords: { latitude: 1, longitude: 2 } } as GeolocationPosition)
+  forecasts[1]!(jsonResponse(makeForecast()))
+  await vi.waitFor(() => expect(text('h2')).toBe('My location'))
+  expect(text('#status')).toBe('')
 })
