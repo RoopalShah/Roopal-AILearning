@@ -89,6 +89,27 @@ function sample(place: Place, climate: Climate): Sample {
 /** Made-up weather for trying the app without the live service. */
 export const SAMPLES: Sample[] = [
   sample(
+    { name: 'Vadodara', latitude: 22.31, longitude: 73.18, admin1: 'Gujarat', country: 'India' },
+    {
+      clock: '16:30',
+      sunrise: '07:13',
+      sunset: '18:02',
+      feelsLike: 28,
+      humidity: 38,
+      wind: 9,
+      precipitation: 0,
+      days: [
+        { code: 1, high: 29, low: 14, rain: 0 },
+        { code: 0, high: 29, low: 13, rain: 0 },
+        { code: 0, high: 28, low: 12, rain: 0 },
+        { code: 2, high: 28, low: 14, rain: 5 },
+        { code: 45, high: 27, low: 13, rain: 5 },
+        { code: 1, high: 28, low: 13, rain: 0 },
+        { code: 0, high: 30, low: 14, rain: 0 },
+      ],
+    },
+  ),
+  sample(
     { name: 'Mumbai', latitude: 19.07, longitude: 72.88, admin1: 'Maharashtra', country: 'India' },
     {
       clock: '14:15',

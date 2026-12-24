@@ -13,7 +13,7 @@ The app is built. Keep this file in step with the code.
 5. **Units.** A toggle between metric (°C, km/h, mm) and imperial (°F, mph, inch).
 6. **Use my location.** A button that uses browser geolocation. Ask for permission only when it is clicked.
 7. **Remember.** Reopen with the last location and units, kept in `localStorage`.
-8. **Sample data.** Buttons for three cities with made-up weather, for trying the app without the live service. Sample weather is always labelled as not real and is never saved as the last location.
+8. **Sample data.** Buttons for a few cities with made-up weather, for trying the app without the live service. Sample weather is always labelled as not real and is never saved as the last location.
 
 Out of scope unless asked: accounts, a backend, maps, weather alerts, notifications.
 
