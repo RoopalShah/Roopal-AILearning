@@ -47,7 +47,7 @@ src/
   storage.ts       # localStorage reads and writes
   ui/              # one file per section: search, current, hourly, daily (dom.ts has shared helpers)
   style.css
-tests/             # data.test.ts, ui.test.ts (jsdom), fixture.ts (sample forecast)
+tests/             # data.test.ts, ui.test.ts and main.test.ts (jsdom), fixture.ts (sample forecast)
 ```
 
 ## Weather data: Open-Meteo
@@ -84,7 +84,8 @@ Things that are easy to get wrong:
 ## Behaviour
 
 - Wait about 300 ms after typing stops before searching, and cancel the previous request so that an old response cannot replace a newer one.
-- Every request has a loading, an error and an empty state. Errors say what happened in plain words and offer a retry.
+- Every request has a loading, an error and an empty state. Errors say what happened in plain words and offer a retry. Only a `WeatherError` message may be shown as it is; anything else gets a fixed text.
+- Location messages and forecast messages have separate status elements, so that neither clears the other.
 - If location permission is denied, say so and leave search working.
 - Insert API and user text with `textContent`, never `innerHTML`.
 - The search and its suggestions work by keyboard alone (arrows, Enter, Escape). Inputs have labels, and icons have text alternatives.

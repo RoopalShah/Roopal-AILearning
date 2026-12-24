@@ -22,6 +22,7 @@ beforeEach(() => {
   document.body.innerHTML = '<div id="search"></div>'
   createSearch(document.getElementById('search')!, (place) => picked.push(place))
   input = document.querySelector('input')!
+  input.focus()
 })
 
 afterEach(() => {
@@ -87,6 +88,23 @@ test('a slow old answer does not replace a newer one', async () => {
   answers[0]!(jsonResponse({ results: PLACES }))
   await vi.advanceTimersByTimeAsync(0)
   expect(options()).toEqual(['Paris Texas, United States'])
+})
+
+test('results that arrive after leaving the search box wait for its return', async () => {
+  vi.stubGlobal('fetch', async () => jsonResponse({ results: PLACES }))
+  type('Paris')
+  input.blur()
+  await vi.advanceTimersByTimeAsync(300)
+  expect(input.getAttribute('aria-expanded')).toBe('false')
+  input.focus()
+  expect(input.getAttribute('aria-expanded')).toBe('true')
+})
+
+test('an unexpected answer shows a plain message, not the internal error', async () => {
+  vi.stubGlobal('fetch', async () => jsonResponse({ results: 5 }))
+  type('Paris')
+  await vi.advanceTimersByTimeAsync(300)
+  expect(document.querySelector('.error')!.textContent).toBe('The search failed.')
 })
 
 test('says when nothing matches, and offers a retry after a failure', async () => {

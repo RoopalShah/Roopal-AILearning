@@ -1,4 +1,4 @@
-import { searchPlaces, type Place } from '../api'
+import { searchPlaces, WeatherError, type Place } from '../api'
 import { el, showError } from './dom'
 
 const DEBOUNCE_MS = 300
@@ -79,7 +79,8 @@ export function createSearch(container: HTMLElement, onPick: (place: Place) => v
         return option
       }),
     )
-    setOpen(places.length > 0)
+    // Once focus has moved on, neither blur nor Escape could close the list again.
+    setOpen(places.length > 0 && document.activeElement === input)
   }
 
   function pick(place: Place): void {
@@ -104,7 +105,7 @@ export function createSearch(container: HTMLElement, onPick: (place: Place) => v
     } catch (error) {
       if (signal.aborted) return
       setPlaces([])
-      showError(message, error instanceof Error ? error.message : 'The search failed.', () => {
+      showError(message, error instanceof WeatherError ? error.message : 'The search failed.', () => {
         input.focus()
         void run()
       })

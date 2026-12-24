@@ -1,5 +1,5 @@
 import './style.css'
-import { getForecast, type Place, type Units } from './api'
+import { getForecast, WeatherError, type Place, type Units } from './api'
 import { loadPlace, loadUnits, savePlace, saveUnits } from './storage'
 import { renderCurrent } from './ui/current'
 import { renderDaily } from './ui/daily'
@@ -14,6 +14,8 @@ function byId<T extends HTMLElement = HTMLElement>(id: string): T {
 }
 
 const status = byId('status')
+// Separate from the forecast's status, so that neither clears the other's message.
+const locationStatus = byId('location-status')
 const forecastView = byId('forecast')
 const locateButton = byId<HTMLButtonElement>('locate')
 
@@ -47,7 +49,7 @@ async function refresh(): Promise<void> {
     forecastView.hidden = true
     showError(
       status,
-      error instanceof Error ? error.message : 'Could not load the weather.',
+      error instanceof WeatherError ? error.message : 'Could not load the weather.',
       () => void refresh(),
     )
   } finally {
@@ -58,6 +60,7 @@ async function refresh(): Promise<void> {
 function choosePlace(next: Place): void {
   choice++
   locateButton.disabled = false
+  locationStatus.replaceChildren()
   place = next
   savePlace(next)
   void refresh()
@@ -65,12 +68,12 @@ function choosePlace(next: Place): void {
 
 function locate(): void {
   if (!('geolocation' in navigator)) {
-    showError(status, 'This browser cannot share your location. Search for a place instead.')
+    showError(locationStatus, 'This browser cannot share your location. Search for a place instead.')
     return
   }
   const mine = ++choice
   locateButton.disabled = true
-  status.textContent = 'Finding your location…'
+  locationStatus.textContent = 'Finding your location…'
   navigator.geolocation.getCurrentPosition(
     ({ coords }) => {
       if (mine !== choice) return
@@ -84,9 +87,12 @@ function locate(): void {
       if (mine !== choice) return
       locateButton.disabled = false
       if (error.code === error.PERMISSION_DENIED) {
-        showError(status, 'Location access is turned off for this page. Search for a place instead.')
+        showError(
+          locationStatus,
+          'Location access is turned off for this page. Search for a place instead.',
+        )
       } else {
-        showError(status, 'Could not find your location.', locate)
+        showError(locationStatus, 'Could not find your location.', locate)
       }
     },
     { timeout: 15_000, maximumAge: 300_000 },
