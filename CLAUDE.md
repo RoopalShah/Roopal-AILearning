@@ -2,9 +2,9 @@
 
 An interactive web app: the user enters a location and sees its current weather and forecast.
 
-The app has not been built yet. This file is the spec. Once the code exists, update this file to describe what is actually there.
+The app is built. Keep this file in step with the code.
 
-## What to build
+## What it does
 
 1. **Search.** A text box that suggests matching places as the user types. Each suggestion shows city, region and country, so that Paris, France and Paris, Texas can be told apart.
 2. **Current weather.** Place name, local time, temperature, feels-like temperature, conditions with an icon, humidity, wind and precipitation.
@@ -27,9 +27,8 @@ Ask before adding a runtime dependency.
 
 ## Commands
 
-Set up `package.json` so that these work:
-
 ```
+npm install        # once, after cloning
 npm run dev        # local dev server
 npm run build      # type check, then production build
 npm test           # run the tests once
@@ -44,10 +43,11 @@ src/
   main.ts          # wires the UI to the data
   api.ts           # the only file that calls Open-Meteo
   weatherCodes.ts  # weather code -> label and icon
+  format.ts        # times, days and numbers as text
   storage.ts       # localStorage reads and writes
-  ui/              # one file per section: search, current, hourly, daily
+  ui/              # one file per section: search, current, hourly, daily (dom.ts has shared helpers)
   style.css
-tests/
+tests/             # data.test.ts, ui.test.ts (jsdom), fixture.ts (sample forecast)
 ```
 
 ## Weather data: Open-Meteo
@@ -91,6 +91,7 @@ Things that are easy to get wrong:
 
 ## Testing
 
+- The tests run in New York time (set in `vite.config.ts`) so that time zone mistakes show up.
 - Mock `fetch`. Tests must not call the real API.
 - Cover at least: weather code lookup including unknown codes, picking the next 24 hours, formatting times for a place in another time zone, unit parameters, no search results, and a failed request.
 - Before calling a change done, run `npm test` and `npm run build`, then search for a real place in the browser.
