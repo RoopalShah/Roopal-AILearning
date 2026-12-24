@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Current weather and a 7-day forecast for any place." />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <title>Weather</title>
+  </head>
+  <body>
+    <div class="page">
+      <header>
+        <h1>Weather</h1>
+        <fieldset class="units" id="units">
+          <legend class="visually-hidden">Units</legend>
+          <label><input type="radio" name="units" value="metric" /><span>°C</span></label>
+          <label><input type="radio" name="units" value="imperial" /><span>°F</span></label>
+        </fieldset>
+      </header>
+      <main>
+        <div class="finder">
+          <div id="search"></div>
+          <button type="button" id="locate">Use my location</button>
+        </div>
+        <div id="location-status" class="status" role="status"></div>
+        <div id="status" class="status" role="status"></div>
+        <div id="forecast" hidden>
+          <section id="current" aria-label="Current weather"></section>
+          <section id="hourly" aria-labelledby="hourly-title"></section>
+          <section id="daily" aria-labelledby="daily-title"></section>
+        </div>
+      </main>
+      <footer>
+        <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>
+      </footer>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
