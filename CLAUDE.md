@@ -77,6 +77,7 @@ Things that are easy to get wrong:
 - `hourly` and `daily` are parallel arrays matched by index, not lists of objects.
 - `weather_code` is a WMO code. Give unknown codes a neutral label and icon instead of failing.
 - Invalid requests return HTTP 400 with `{"error": true, "reason": "..."}`.
+- Going over the call limit returns HTTP 429 in the same shape. Limits count per IP address, so a shared network can hit them early. Show the reason, which says when to try again.
 - Geolocation gives coordinates without a place name, and Open-Meteo's place search works only by name. Label that result "My location".
 - Geolocation works only on HTTPS or localhost.
 

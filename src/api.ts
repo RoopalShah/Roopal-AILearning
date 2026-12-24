@@ -51,15 +51,18 @@ async function getJson(url: string, signal?: AbortSignal): Promise<unknown> {
     if (signal?.aborted) throw error
     throw new WeatherError('Could not reach the weather service. Check your connection.')
   }
-  if (response.status === 429) {
-    throw new WeatherError('The weather service is getting too many requests. Wait a minute.')
-  }
   const body: unknown = await response.json().catch((error: unknown) => {
     if (signal?.aborted) throw error
     return null
   })
   if (!response.ok || body === null) {
     const reason = (body as { reason?: unknown } | null)?.reason
+    if (response.status === 429) {
+      // The reason says which limit was hit and when to try again.
+      throw new WeatherError(
+        typeof reason === 'string' ? reason : 'Too many weather requests. Try again later.',
+      )
+    }
     throw new WeatherError(
       typeof reason === 'string'
         ? `The weather service refused the request: ${reason}`

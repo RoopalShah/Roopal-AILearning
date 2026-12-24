@@ -59,6 +59,10 @@ test('failed requests give a readable message', async () => {
   vi.stubGlobal('fetch', async () => jsonResponse({ error: true, reason: 'Bad latitude.' }, 400))
   await expect(getForecast(PARIS, 'metric')).rejects.toThrow('Bad latitude.')
 
+  const reason = 'Daily API request limit exceeded. Please try again tomorrow.'
+  vi.stubGlobal('fetch', async () => jsonResponse({ error: true, reason }, 429))
+  await expect(getForecast(PARIS, 'metric')).rejects.toThrow(reason)
+
   vi.stubGlobal('fetch', async () => new Response('<h1>Bad gateway</h1>', { status: 502 }))
   await expect(getForecast(PARIS, 'metric')).rejects.toThrow('not working right now')
 
